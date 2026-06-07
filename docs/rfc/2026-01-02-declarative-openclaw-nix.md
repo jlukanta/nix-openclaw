@@ -124,7 +124,7 @@ This RFC is complete when:
 - The repo is public with a clear README and agent‑first guide.
 - Telegram‑first quickstart works on macOS with a real bot token.
 - `nix run .#openclaw` installs gateway + app + tools.
-- Launchd uses `com.steipete.openclaw.gateway` and logs to `/tmp/openclaw/openclaw-gateway.log`.
+- Launchd uses `ai.openclaw.gateway` and logs to `/tmp/openclaw/openclaw-gateway.log`.
 - App runs in attach‑only mode (does not spawn its own gateway).
 - Smoke test: user sends a Telegram message in an allowlisted chat and receives a response.
 

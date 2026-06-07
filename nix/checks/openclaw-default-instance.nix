@@ -9,6 +9,8 @@
 }:
 
 let
+  darwinLaunchdMinimalPath =
+    "/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin";
   testLib = lib.extend (
     _final: _prev: {
       hm.dag = {
@@ -156,12 +158,22 @@ let
   defaultEval = moduleEval { };
   defaultConfig = generatedConfig defaultEval ".openclaw/openclaw.json";
   hasLinuxUnit = builtins.hasAttr "openclaw-gateway" defaultEval.config.systemd.user.services;
-  hasDarwinAgent = builtins.hasAttr "com.steipete.openclaw.gateway" defaultEval.config.launchd.agents;
+  hasDarwinAgent = builtins.hasAttr "ai.openclaw.gateway" defaultEval.config.launchd.agents;
+  defaultLaunchdEnv =
+    if pkgs.stdenv.hostPlatform.isDarwin then
+      defaultEval.config.launchd.agents."ai.openclaw.gateway".config.EnvironmentVariables
+    else
+      { };
   defaultCheck = builtins.deepSeq (requireNoAssertionFailures "default instance" defaultEval) (
     if pkgs.stdenv.hostPlatform.isLinux && !hasLinuxUnit then
       throw "Default OpenClaw instance missing systemd.unitName."
     else if pkgs.stdenv.hostPlatform.isDarwin && !hasDarwinAgent then
       throw "Default OpenClaw instance missing launchd.label."
+    else if
+      pkgs.stdenv.hostPlatform.isDarwin
+      && ((defaultLaunchdEnv.PATH or null) != darwinLaunchdMinimalPath)
+    then
+      throw "Default OpenClaw instance missing canonical launchd PATH."
     else if (((defaultConfig.gateway or { }).mode or null) != "local") then
       throw "Default OpenClaw instance missing gateway.mode."
     else if lib.any packageHasQmd defaultEval.config.home.packages then
@@ -195,10 +207,9 @@ let
     else if pkgs.stdenv.hostPlatform.isDarwin then
       let
         agents = sourceOverrideEval.config.launchd.agents;
-        programArgs =
-          agents."com.steipete.openclaw.gateway.dev".config.ProgramArguments or [ ];
+        programArgs = agents."ai.openclaw.gateway.dev".config.ProgramArguments or [ ];
       in
-      if !(builtins.hasAttr "com.steipete.openclaw.gateway.dev" agents) then
+      if !(builtins.hasAttr "ai.openclaw.gateway.dev" agents) then
         throw "Source override instance missing launchd agent."
       else if !(lib.any (arg: lib.hasSuffix "/bin/openclaw-gateway-dev" arg) programArgs) then
         throw "Source override instance did not wire the dev gateway wrapper."
@@ -561,7 +572,7 @@ let
   runtimePluginAllow = ((runtimePluginConfig.plugins or { }).allow or [ ]);
   runtimePluginLaunchdEnv =
     if pkgs.stdenv.hostPlatform.isDarwin then
-      runtimePluginEval.config.launchd.agents."com.steipete.openclaw.gateway".config.EnvironmentVariables
+      runtimePluginEval.config.launchd.agents."ai.openclaw.gateway".config.EnvironmentVariables
     else
       { };
   runtimePluginSystemdEnv =
@@ -585,6 +596,11 @@ let
           throw "runtimePlugins did not merge Slack into an existing plugins.allow list."
         else if ((runtimePluginConfig.plugins or { }) ? installs) then
           throw "runtimePlugins wrote plugins.installs into generated config."
+        else if
+          pkgs.stdenv.hostPlatform.isDarwin
+          && ((runtimePluginLaunchdEnv.PATH or null) != darwinLaunchdMinimalPath)
+        then
+          throw "runtimePlugins did not preserve the canonical launchd PATH."
         else if
           pkgs.stdenv.hostPlatform.isDarwin
           && ((runtimePluginLaunchdEnv.OPENCLAW_DISABLE_PERSISTED_PLUGIN_REGISTRY or null) != "1")

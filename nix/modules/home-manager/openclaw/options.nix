@@ -286,7 +286,7 @@ in
 
     launchd.label = lib.mkOption {
       type = lib.types.str;
-      default = "com.steipete.openclaw.gateway";
+      default = "ai.openclaw.gateway";
       description = "launchd label for the default OpenClaw instance.";
     };
 

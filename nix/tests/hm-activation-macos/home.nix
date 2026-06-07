@@ -20,7 +20,7 @@
     instances.default = {
       gatewayPort = 18999;
       logPath = "/tmp/hm-activation-home/.openclaw/openclaw-gateway.log";
-      launchd.label = "com.steipete.openclaw.gateway.hm-test";
+      launchd.label = "ai.openclaw.gateway.hm-test";
       config = {
         logging = {
           level = "debug";

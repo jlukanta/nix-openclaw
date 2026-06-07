@@ -116,9 +116,9 @@
       type = lib.types.str;
       default =
         if name == "default" then
-          "com.steipete.openclaw.gateway"
+          "ai.openclaw.gateway"
         else
-          "com.steipete.openclaw.gateway.${name}";
+          "ai.openclaw.gateway.${name}";
       description = "launchd label for this instance.";
     };
 

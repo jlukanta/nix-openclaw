@@ -406,7 +406,7 @@ reason to diverge.
    ```
 5. Verify:
    ```bash
-   launchctl print gui/$UID/com.steipete.openclaw.gateway | grep state
+   launchctl print gui/$UID/ai.openclaw.gateway | grep state
    ```
 
 ### Linux (headless + systemd user service)
@@ -992,13 +992,13 @@ user-facing package state is complete.
 
 ```bash
 # macOS: check service
-launchctl print gui/$UID/com.steipete.openclaw.gateway | grep state
+launchctl print gui/$UID/ai.openclaw.gateway | grep state
 
 # macOS: view logs
 tail -50 /tmp/openclaw/openclaw-gateway.log
 
 # macOS: restart
-launchctl kickstart -k gui/$UID/com.steipete.openclaw.gateway
+launchctl kickstart -k gui/$UID/ai.openclaw.gateway
 
 # Linux: check service
 systemctl --user status openclaw-gateway

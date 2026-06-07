@@ -12,6 +12,8 @@ let
   appPackage = openclawLib.appPackage;
   qmdPackage = openclawLib.qmdPackage;
   toJSONWithContext = import ../../../lib/json-with-context.nix { inherit lib; };
+  darwinLaunchdMinimalPath =
+    "/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin";
 
   defaultInstance = {
     enable = cfg.enable;
@@ -341,6 +343,9 @@ let
               OPENCLAW_STATE_DIR = inst.stateDir;
               OPENCLAW_IMAGE_BACKEND = "sips";
               OPENCLAW_NIX_MODE = "1";
+              # Match OpenClaw's canonical macOS daemon PATH so service audits stay clean
+              # without inheriting interactive-shell version manager directories.
+              PATH = darwinLaunchdMinimalPath;
             }
             // lib.optionalAttrs disablePersistedPluginRegistry {
               OPENCLAW_DISABLE_PERSISTED_PLUGIN_REGISTRY = "1";

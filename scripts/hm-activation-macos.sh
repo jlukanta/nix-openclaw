@@ -4,7 +4,7 @@ set -euo pipefail
 repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 test_dir="$repo_root/nix/tests/hm-activation-macos"
 home_dir="/tmp/hm-activation-home"
-label="com.steipete.openclaw.gateway.hm-test"
+label="ai.openclaw.gateway.hm-test"
 plist="$home_dir/Library/LaunchAgents/$label.plist"
 
 cleanup() {

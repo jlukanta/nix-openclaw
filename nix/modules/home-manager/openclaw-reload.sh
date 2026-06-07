@@ -14,9 +14,9 @@ EOF
 instance="${1:-test}"
 
 case "$instance" in
-  test) labels=("com.steipete.openclaw.gateway.nix-test") ;;
-  prod) labels=("com.steipete.openclaw.gateway.nix") ;;
-  both) labels=("com.steipete.openclaw.gateway.nix" "com.steipete.openclaw.gateway.nix-test") ;;
+  test) labels=("ai.openclaw.gateway.nix-test") ;;
+  prod) labels=("ai.openclaw.gateway.nix") ;;
+  both) labels=("ai.openclaw.gateway.nix" "ai.openclaw.gateway.nix-test") ;;
   -h|--help) usage; exit 0 ;;
   *) usage; exit 1 ;;
 esac
